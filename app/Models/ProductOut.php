@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\User;
 use App\Models\ProductItem;
 use App\Models\Cause;
+use App\Models\Division;
 
 class ProductOut extends Model
 {
@@ -18,6 +19,7 @@ class ProductOut extends Model
         'cause_id',
         'out_date',
         'description',
+        'division_id',
     ];
 
     protected $casts = [
@@ -37,5 +39,10 @@ class ProductOut extends Model
     public function cause(): BelongsTo
     {
         return $this->belongsTo(Cause::class);
+    }
+
+    public function division(): BelongsTo
+    {
+        return $this->belongsTo(Division::class);
     }
 }

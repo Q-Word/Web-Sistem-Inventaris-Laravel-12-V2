@@ -7,9 +7,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\User;
 use App\Models\ProductItem;
 use App\Models\Source;
+use App\Models\Division;
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Facades\Filament;
 
 class ProductIn extends Model
 {
+    protected static function booted(): void
+    {
+        static::addGlobalScope('division', function (Builder $query) {
+            if (auth()->hasUser() && !auth()->user()->hasRole('super_admin')) {
+                $tenant = Filament::getTenant();
+                if ($tenant) {
+                    $query->where('division_id', $tenant->id);
+                }
+            }
+        });
+    }
+
     protected $table = 'product_ins';
 
     protected $fillable = [
@@ -18,6 +33,11 @@ class ProductIn extends Model
         'source_id',
         'in_date',
         'description',
+        'division_id'
+    ];
+
+    protected $casts = [
+        'in_date' => 'date',
     ];
 
     public function user(): BelongsTo
@@ -33,5 +53,10 @@ class ProductIn extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class);
+    }
+
+    public function division(): BelongsTo
+    {
+        return $this->belongsTo(Division::class);
     }
 }

@@ -10,10 +10,25 @@ use App\Models\Source;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\ProductIn;
 use App\Models\ProductOut;
+use App\Models\Division;
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Facades\Filament;
 
 class ProductItem extends Model
 {
     use SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('division', function (Builder $query) {
+            if (auth()->hasUser() && !auth()->user()->hasRole('super_admin')) {
+                $tenant = Filament::getTenant();
+                if ($tenant) {
+                    $query->where('division_id', $tenant->id);
+                }
+            }
+        });
+    }
 
     protected $table = 'product_items';
 
@@ -35,6 +50,7 @@ class ProductItem extends Model
         'price',
         'description',
         'status',
+        'division_id',
     ];
 
     protected $casts = [
@@ -61,5 +77,10 @@ class ProductItem extends Model
     public function productOut(): HasMany
     {
         return $this->hasMany(ProductOut::class);
+    }
+
+    public function division(): BelongsTo
+    {
+        return $this->belongsTo(Division::class);
     }
 }

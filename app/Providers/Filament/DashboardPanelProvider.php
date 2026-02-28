@@ -98,8 +98,8 @@ class DashboardPanelProvider extends PanelProvider
 
             ])
             ->sidebarCollapsibleOnDesktop()
-            ->tenant(Division::class, slugAttribute: 'slug')
-            ->tenantRegistration(RegisterDivision::class)
+            // ->tenant(Division::class, slugAttribute: 'slug')
+            // ->tenantRegistration(RegisterDivision::class)
             ->spa();
     }
 }
