@@ -11,8 +11,8 @@ class RegisterDivision extends RegisterTenant
 {
     public static function canView(): bool
     {
-        return auth()->user()->hasRole('super_admin');
-        // return true;
+        // return auth()->user()->hasRole('super_admin');
+        return true;
     }
 
     public static function getLabel(): string

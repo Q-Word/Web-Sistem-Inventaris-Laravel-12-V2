@@ -52,4 +52,32 @@ class Division extends Model
     {
         return $this->hasMany(ProductOut::class);
     }
+
+    // /** @return HasMany<\App\Models\Inventory, self> */
+    // public function inventories(): HasMany
+    // {
+    //     return $this->hasMany(\App\Models\Inventory::class);
+    // }
+
+
+    // /** @return HasMany<\App\Models\ProductIn, self> */
+    // public function productIns(): HasMany
+    // {
+    //     return $this->hasMany(\App\Models\ProductIn::class);
+    // }
+
+
+    // /** @return HasMany<\App\Models\ProductItem, self> */
+    // public function productItems(): HasMany
+    // {
+    //     return $this->hasMany(\App\Models\ProductItem::class);
+    // }
+
+
+    // /** @return HasMany<\App\Models\ProductOut, self> */
+    // public function productOuts(): HasMany
+    // {
+    //     return $this->hasMany(\App\Models\ProductOut::class);
+    // }
+
 }

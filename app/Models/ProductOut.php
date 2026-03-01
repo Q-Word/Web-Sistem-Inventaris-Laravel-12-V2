@@ -8,9 +8,23 @@ use App\Models\User;
 use App\Models\ProductItem;
 use App\Models\Cause;
 use App\Models\Division;
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Facades\Filament;
 
 class ProductOut extends Model
 {
+    protected static function booted(): void
+    {
+        static::addGlobalScope('division', function (Builder $query) {
+            if (auth()->hasUser() && !auth()->user()->hasRole('super_admin')) {
+                $tenant = Filament::getTenant();
+                if ($tenant) {
+                    $query->where('division_id', $tenant->id);
+                }
+            }
+        });
+    }
+
     protected $table = 'product_outs';
 
     protected $fillable = [

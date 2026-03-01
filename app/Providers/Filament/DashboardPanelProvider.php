@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Models\Division;
+use BezhanSalleh\FilamentShield\Middleware\SyncShieldTenant;
 use Filament\Http\Middleware\Authenticate;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -60,6 +61,9 @@ class DashboardPanelProvider extends PanelProvider
                 FilamentShieldPlugin::make()
                     ->navigationGroup('Users')
                     ->navigationSort(1)
+                    ->scopeToTenant(true)                       // bool|Closure
+                    ->tenantRelationshipName('division')    // string|Closure|null
+                    ->tenantOwnershipRelationshipName('users') // string|Closure|null
                     ->gridColumns([
                         'default' => 1,
                         'sm' => 2,
@@ -85,6 +89,9 @@ class DashboardPanelProvider extends PanelProvider
                         slug: 'my-profile' // Sets the slug for the profile page (default = 'my-profile')
                     )
             ])
+            ->tenantMiddleware([
+                SyncShieldTenant::class,
+            ], isPersistent: true)
             ->navigationGroups([
                 'Management',
                 NavigationGroup::make()
@@ -98,8 +105,8 @@ class DashboardPanelProvider extends PanelProvider
 
             ])
             ->sidebarCollapsibleOnDesktop()
-            // ->tenant(Division::class, slugAttribute: 'slug')
-            // ->tenantRegistration(RegisterDivision::class)
+            ->tenant(Division::class, slugAttribute: 'slug')
+            ->tenantRegistration(RegisterDivision::class)
             ->spa();
     }
 }

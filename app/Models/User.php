@@ -66,18 +66,18 @@ class User extends Authenticatable implements HasTenants
 
     //Multi-Tenants
 
-    public function divisions(): BelongsToMany
+    public function division(): BelongsToMany
     {
         return $this->belongsToMany(Division::class, 'division_user');
     }
 
     public function getTenants(Panel $panel): Collection
     {
-        return $this->divisions;
+        return $this->division;
     }
 
     public function canAccessTenant(Model $tenant): bool
     {
-        return $this->divisions()->whereKey($tenant)->exists();
+        return $this->division()->whereKey($tenant)->exists();
     }
 }
