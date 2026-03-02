@@ -22,6 +22,8 @@ return new class extends Migration
                 ->constrained('divisions', 'id')
                 ->cascadeOnUpdate()
                 ->restrictOnDelete();
+
+            $table->unique(['inventory_code', 'division_id']);
         });
         Schema::table('product_items', function (Blueprint $table) {
             $table->foreignId('division_id')
@@ -61,6 +63,7 @@ return new class extends Migration
         //     //
         // });
         Schema::table('inventories', function (Blueprint $table) {
+            $table->dropUnique(['inventory_code', 'division_id']);
             $table->dropForeign('division_id');
             $table->dropColumn('division_id');
         });

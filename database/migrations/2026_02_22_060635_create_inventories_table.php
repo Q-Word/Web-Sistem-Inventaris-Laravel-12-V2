@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('inventories', function (Blueprint $table) {
             $table->id();
-            $table->string('inventory_code')->unique();
+            $table->string('inventory_code');
             $table->string('name');
             $table->foreignId('category_id')
                 ->index()

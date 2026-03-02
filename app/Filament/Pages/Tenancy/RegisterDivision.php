@@ -6,13 +6,15 @@ use App\Models\Division;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Filament\Schemas\Schema;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 
 class RegisterDivision extends RegisterTenant
 {
+    use HasPageShield;
     public static function canView(): bool
     {
-        // return auth()->user()->hasRole('super_admin');
-        return true;
+        return auth('web')->user()->isSuperAdmin();
+        // return true;
     }
 
     public static function getLabel(): string

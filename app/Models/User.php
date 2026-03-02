@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use App\Models\ProductIn;
 use Filament\Panel;
 use Illuminate\Support\Collection;
@@ -64,7 +65,37 @@ class User extends Authenticatable implements HasTenants
         return $this->hasMany(productOut::class);
     }
 
-    //Multi-Tenants
+    //GLOBAL SUPER ADMIN
+
+    /**
+     * Relasi custom untuk mengambil role tanpa scope tenant (Global).
+     * Ini diperlukan karena $this->roles() milik Spatie otomatis memfilter berdasarkan tenant aktif.
+     */
+    public function rolesGlobal(): MorphToMany
+    {
+        return $this->morphToMany(
+            config('permission.models.role'),
+            'model',
+            config('permission.table_names.model_has_roles'),
+            config('permission.column_names.model_morph_key'),
+            config('permission.column_names.role_pivot_key')
+        );
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        // Cek apakah user punya role super_admin dengan division_id NULL (Global)
+        // Menggunakan $this->rolesGlobal (property) agar hasil query dicache oleh Laravel (Eager Loading)
+        return $this->rolesGlobal->contains(function ($role) {
+            return $role->name === 'super_admin' && is_null($role->division_id);
+        });
+        // return $this->rolesGlobal()
+        //     ->where('name', 'super_admin')
+        //     ->whereNull('roles.division_id')
+        //     ->exists();
+    }
+
+    //MULTI TENANT
 
     public function division(): BelongsToMany
     {
@@ -73,11 +104,20 @@ class User extends Authenticatable implements HasTenants
 
     public function getTenants(Panel $panel): Collection
     {
+        if ($this->isSuperAdmin()) {
+            return Division::all();
+        }
+
         return $this->division;
     }
 
     public function canAccessTenant(Model $tenant): bool
     {
+        // Jika Global Super Admin, izinkan akses ke semua tenant
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         return $this->division()->whereKey($tenant)->exists();
     }
 }
