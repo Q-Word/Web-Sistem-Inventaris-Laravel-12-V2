@@ -34,6 +34,8 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
+use Filament\Tables\Filters\SelectFilter;
+use App\Models\Division;
 
 class ProductItemsTable
 {
@@ -185,6 +187,10 @@ class ProductItemsTable
                     ])
                     ->constraintPickerColumns(2),
                 TrashedFilter::make('Deleted Records'),
+                SelectFilter::make('division_id')
+                    ->label('Filter Division')
+                    ->options(Division::pluck('name', 'id'))
+                    ->visible(fn () => auth('web')->user()->isSuperAdmin()),
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormSchema(fn (array $filters): array =>[
                 Section::make()
@@ -203,6 +209,7 @@ class ProductItemsTable
                     ->columnSpanFull()
                     ->schema([
                         $filters['Deleted Records'],
+                        $filters['division_id'],
                     ])
             ])
             ->persistFiltersInSession(false)

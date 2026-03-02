@@ -21,13 +21,18 @@ class ProductItem extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('division', function (Builder $query) {
-            if (auth()->hasUser() && !auth()->user()->hasRole('super_admin')) {
-                $tenant = Filament::getTenant();
-                if ($tenant) {
-                    $query->where('division_id', $tenant->id);
-                }
-            }
-        });
+        $user = auth()->user();
+
+        if ($user && $user->isSuperAdmin()) {
+            return; // jangan scope apa-apa
+        }
+
+        $tenant = Filament::getTenant();
+
+        if ($tenant) {
+            $query->where('division_id', $tenant->id);
+        }
+    });
     }
 
     protected $table = 'product_items';

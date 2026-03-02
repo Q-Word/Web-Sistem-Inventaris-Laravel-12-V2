@@ -61,7 +61,7 @@ class DashboardPanelProvider extends PanelProvider
                 FilamentShieldPlugin::make()
                     ->navigationGroup('Users')
                     ->navigationSort(1)
-                    ->scopeToTenant(true)                       // bool|Closure
+                    ->scopeToTenant(false)                       // bool|Closure
                     ->tenantRelationshipName('division')    // string|Closure|null
                     ->tenantOwnershipRelationshipName('users') // string|Closure|null
                     ->gridColumns([
@@ -93,6 +93,7 @@ class DashboardPanelProvider extends PanelProvider
                 SyncShieldTenant::class,
             ], isPersistent: true)
             ->navigationGroups([
+                'Request',
                 'Management',
                 NavigationGroup::make()
                     ->label('Resources')
@@ -107,6 +108,7 @@ class DashboardPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->tenant(Division::class, slugAttribute: 'slug')
             ->tenantRegistration(RegisterDivision::class)
+            ->tenantRoutePrefix('divisi')
             ->spa();
     }
 }
