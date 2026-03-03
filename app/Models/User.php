@@ -14,7 +14,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use App\Models\ProductIn;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use App\Models\ProcurementRequest;
+use App\Models\Division;
 
 class User extends Authenticatable implements HasTenants
 {
@@ -65,6 +68,10 @@ class User extends Authenticatable implements HasTenants
         return $this->hasMany(productOut::class);
     }
 
+    public function procurementRequest(): HasMany
+    {
+        return $this->hasMany(ProcurementRequest::class);
+    }
     //GLOBAL SUPER ADMIN
 
     /**

@@ -36,6 +36,7 @@ use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Filters\SelectFilter;
 use App\Models\Division;
+use Filament\Notifications\Notification;
 
 class ProductItemsTable
 {
@@ -209,7 +210,8 @@ class ProductItemsTable
                     ->columnSpanFull()
                     ->schema([
                         $filters['Deleted Records'],
-                        $filters['division_id'],
+
+                        // $filters['division_id'],
                     ])
             ])
             ->persistFiltersInSession(false)
@@ -278,6 +280,12 @@ class ProductItemsTable
                             });
                         })
                         ->requiresConfirmation()
+                        ->successNotification(
+                            Notification::make()
+                                ->success()
+                                ->title("Berhasil mengeluarkan barang")
+                                ->body("Barang berhasil dikeluarkan dan tercatat di barang keluar (Product Out)")
+                        )
                         ->modalWidth('2xl'),
                 ])
             ])

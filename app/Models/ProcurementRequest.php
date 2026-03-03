@@ -12,6 +12,7 @@ use App\Models\Source;
 class ProcurementRequest extends Model
 {
     protected $table = 'procurement_requests';
+
     protected $fillable = [
         'division_id',
         'inventory_id',
@@ -38,14 +39,25 @@ class ProcurementRequest extends Model
 
     ];
 
+    protected $casts = [
+        'production_date' => 'date',
+        'price' => 'decimal:2',
+        'registration_number' => 'integer',
+        'approved_at' => 'datetime',
+    ];
+
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class, 'division_id');
     }
 
-    public function user(): BelongsTo
+    public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'request_by');
+    }
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function inventory(): BelongsTo
