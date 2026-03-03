@@ -6,6 +6,7 @@ use App\Filament\Resources\ProcurementRequests\Pages\CreateProcurementRequest;
 use App\Filament\Resources\ProcurementRequests\Pages\EditProcurementRequest;
 use App\Filament\Resources\ProcurementRequests\Pages\ListProcurementRequests;
 use App\Filament\Resources\ProcurementRequests\Schemas\ProcurementRequestForm;
+use App\Filament\Resources\ProcurementRequests\Schemas\ProcurementRequestInfolist;
 use App\Filament\Resources\ProcurementRequests\Tables\ProcurementRequestsTable;
 use App\Models\ProcurementRequest;
 use BackedEnum;
@@ -26,6 +27,11 @@ class ProcurementRequestResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaperAirplane;
 
     protected static ?string $recordTitleAttribute = 'status';
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ProcurementRequestInfolist::configure($schema);
+    }
 
     public static function form(Schema $schema): Schema
     {
