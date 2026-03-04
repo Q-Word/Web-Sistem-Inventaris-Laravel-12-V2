@@ -4,22 +4,19 @@ namespace App\Filament\Pages;
 
 // use App\Filament\Widgets\LogProductStat;
 
-use App\Filament\Widgets\ProductInChart;
-use App\Filament\Widgets\ProductOutChart;
+use App\Filament\Widgets\LatestRequests;
 use App\Filament\Widgets\ProductStat;
-use App\Models\Category;
 use App\Models\Inventory;
-use BackedEnum;
-use Filament\Pages\Page;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use App\Filament\Widgets\ProductInOutChart;
+use BackedEnum;
 
 class Dashboard extends BaseDashboard
 {
@@ -39,7 +36,7 @@ class Dashboard extends BaseDashboard
         return $schema
             ->components([
                 Section::make()
-                    ->columns(3)
+                    ->columns(4)
                     ->columnSpanFull()
                     ->schema([
                         DatePicker::make('startDate')
@@ -47,9 +44,23 @@ class Dashboard extends BaseDashboard
                         DatePicker::make('endDate')
                             ->minDate(fn (Get $get) => $get('startDate') ?: now())
                             ->maxDate(now()),
-                        Select::make('productCategory')
+                        Select::make('productInventory')
                             ->searchable()
-                            ->options(fn () => Category::pluck('name', 'id')->unique()->all())
+                            ->options(fn () => Inventory::pluck('inventory_code', 'inventory_code')->unique()->all())
+                            // ->native(false)
+                            // ->relationship('inventory', 'name')
+                            // ->searchable()
+                            ->preload()
+                            // ->getOptionLabelFromRecordUsing(fn($record) => $record->inventory_code . ' : ' . $record->name)
+                            ,
+                        Select::make('requestStatus')
+                            ->searchable()
+                            ->preload()
+                            ->options([
+                                'pending' => 'Pending',
+                                'approved' => 'Approved',
+                                'rejected' => 'Rejected',
+                            ])
                     ])
             ])
         ;
@@ -60,8 +71,8 @@ class Dashboard extends BaseDashboard
         return [
             // AccountWidget::make(),
             ProductStat::class,
-            ProductInChart::class,
-            ProductOutChart::class,
+            ProductInOutChart::class,
+            LatestRequests::class,
             // LogProductStat::class,
         ];
     }

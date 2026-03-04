@@ -17,7 +17,14 @@ class ProcurementRequestsTable
         return $table
             ->columns([
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                                        'pending' => 'warning',
+                                        'approved' => 'success',
+                                        'rejected' => 'danger',
+                                        default => 'warning',
+                                    })
+                    ->sortable(),
                 TextColumn::make('division.name')
                     ->searchable()
                     ->visible(fn ($record) => auth('web')->user()->isSuperAdmin()),
@@ -54,7 +61,8 @@ class ProcurementRequestsTable
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('production_date')
-                    ->date()
+                    ->label('Tanggal Pengadaan')
+                    ->date($format = 'd M Y')
                     ->sortable(),
                 // TextColumn::make('nomor_pabrik')
                 //     ->searchable(),
@@ -69,7 +77,8 @@ class ProcurementRequestsTable
                 // TextColumn::make('source.name')
                 //     ->searchable(),
                 TextColumn::make('price')
-                    ->money()
+                    ->label('Nominal Harga')
+                    ->formatStateUsing(fn($state) => 'Rp ' . number_format($state, 2, ',', '.'))
                     ->sortable(),
                 TextColumn::make('approved_by')
                     ->numeric()

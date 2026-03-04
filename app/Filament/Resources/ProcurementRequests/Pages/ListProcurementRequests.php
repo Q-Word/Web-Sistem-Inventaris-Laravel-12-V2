@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ProcurementRequests\Pages;
 use App\Filament\Resources\ProcurementRequests\ProcurementRequestResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 
 class ListProcurementRequests extends ListRecords
 {
@@ -14,6 +15,19 @@ class ListProcurementRequests extends ListRecords
     {
         return [
             CreateAction::make(),
+        ];
+    }
+
+    public function getTabs(): array
+    {
+        return [
+            'pending' => Tab::make()->query(fn ($query) => $query->where('status', 'pending')
+            ),
+            'aproved' => Tab::make()->query(fn ($query) => $query->where('status', 'aproved')
+            ),
+            'rejected' => Tab::make()->query(fn ($query) => $query->where('status', 'rejected')
+            ),
+            'null' => Tab::make('All'),
         ];
     }
 }

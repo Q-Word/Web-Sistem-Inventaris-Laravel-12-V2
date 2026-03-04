@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\Category;
 use App\Models\Inventory;
+use App\Models\ProcurementRequest;
 use App\Models\ProductIn;
 use App\Models\ProductItem;
 use App\Models\ProductOut;
@@ -26,34 +27,34 @@ class ProductStat extends StatsOverviewWidget
         $endDate = filled($this->pageFilters['endDate'] ?? null)
             ? Carbon::parse($this->pageFilters['endDate'])
             : now();
-        $productCategory = $this->pageFilters['productCategory'] ?? null;
+        $productInventory = $this->pageFilters['productInventory'] ?? null;
+        $requestStatus = $this->pageFilters['requestStatus'] ?? null;
         //FILTER VARIABLE
 
 
         $productQuery = ProductItem::query()
             ->when($startDate, fn ($q) => $q->where('production_date', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('production_date', '<=', $endDate))
-            ->when(filled($productCategory), fn ($q) => $q->where('inventory.category.name', $productCategory));
+            ->when($endDate, fn ($q) => $q->where('production_date', '<=', $endDate));
 
         $totalProduct = $productQuery->count();
         $availableProduct = (clone $productQuery)->where('status', 'available')->count();
         $unavailableProduct = (clone $productQuery)->where('status', 'unavailable')->count();
 
-        $productIds = (clone $productQuery)->pluck('id');
-
         $inventoryQuery = Inventory::query()
+            ->when(filled($productInventory), fn ($q) => $q->where('inventory_code', $productInventory))
             ->when($startDate, fn ($q) => $q->where('updated_at', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->where('updated_at', '<=', $endDate))
         ;
         $totalInventory = $inventoryQuery->count();
         $totalStock = $inventoryQuery->sum('stock');
 
-        $categoryQuery = Category::query()
-            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('created_at', '<=', $endDate))
+        $requestQuery = ProcurementRequest::query()
+            ->when(filled($requestStatus), fn ($q) => $q->where('status', $requestStatus));
+        $requestTotal = $requestQuery->count();
+        $requestPending = (clone $requestQuery)->where('status', 'pending')->count();
+        $requestApproved = (clone $requestQuery)->where('status', 'approved')->count();
+        $requestRejected = (clone $requestQuery)->where('status', 'rejected')->count();
 
-        ;
-        $totalCategory = $categoryQuery->count();
 
         $ProductInQuery = ProductIn::query()
             ->when($startDate, fn ($q) => $q->where('in_date', '>=', $startDate))
@@ -62,35 +63,35 @@ class ProductStat extends StatsOverviewWidget
         $allProductIn = ProductIn::query()->count();
 
         $ProductOutQuery = ProductOut::query()
-            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('created_at', '<=', $endDate));
+            ->when($startDate, fn ($q) => $q->where('out_date', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->where('out_date', '<=', $endDate));
         $totalProductOut = $ProductOutQuery->count();
         $allProductOut = ProductOut::query()->count();
 
+
         // Monthly sparkline data for the last 7 months
         $months = collect(range(6, 0))->map(fn (int $ago) => Carbon::now()->subMonths($ago)->startOfMonth());
-        $monthlyProduct = ProductItem::query()
-            ->where('created_at', '>=', $months->first())
-            ->when(filled($productCategory), fn ($q) => $q->whereIn('inventory.category.name', $productCategory))
-            ->get();
         $monthlyProductIn = ProductIn::query()
-            ->where('created_at', '>=', $months->first())
+            ->where('in_date', '>=', $months->first())
             ->get();
         $monthlyProductOut = ProductOut::query()
-            ->where('created_at', '>=', $months->first())
+            ->where('out_date', '>=', $months->first())
             ->get();
 
         $productInChart = [];
         $productOutChart = [];
+        $stockChart = [];
 
         foreach ($months as $month){
             $monthKey = $month->format('Y-m');
 
-            $monthProductIns = $monthlyProductIn->filter(fn (ProductIn $pI): bool => $pI->created_at?->format('Y-m') === $monthKey);
+            $monthProductIns = $monthlyProductIn->filter(fn (ProductIn $pI): bool => $pI->in_date?->format('Y-m') === $monthKey);
             $monthProductInCount = $monthProductIns->count();
 
-            $monthProductOuts = $monthlyProductOut->filter(fn (ProductOut $pO): bool => $pO->created_at?->format('Y-m') === $monthKey);
+            $monthProductOuts = $monthlyProductOut->filter(fn (ProductOut $pO): bool => $pO->out_date?->format('Y-m') === $monthKey);
             $monthProductOutCount = $monthProductOuts->count();
+
+            $monthStock = $monthProductInCount - $monthProductOutCount;
 
             $productInChart[] = $monthProductInCount > 0
                 ? $monthProductInCount
@@ -99,23 +100,34 @@ class ProductStat extends StatsOverviewWidget
             $productOutChart[] = $monthProductOutCount > 0
                 ? $monthProductOutCount
                 : 0;
+
+            $stockChart[] = $monthStock > 0
+                ? $monthStock
+                : 0;
         }
 
+        $randChart = [];
+        for ($i = 0; $i < 5; $i++) {
+            $randChart[] = rand(1, 10);
+        }
 
         return [
-            // Stat::make('Barang Masuk', $totalProductIn)
-            //     ->color('success')
-            //     ->description("Dari ". $allProductIn. " barang masuk")
-            //     ->chart($productInChart),
-            // Stat::make('Barang Keluar', $totalProductOut)
-            //     ->color('danger')
-            //     ->description("Dari ". $allProductOut. " barang keluar")
-            //     ->chart($productOutChart),
             Stat::make('Barang Tersedia', $availableProduct)
                 ->color(Color::Blue)
-                ->description("Dari ". $totalProduct. " barang"),
-            Stat::make('Jumlah Inventory', $totalInventory),
-            Stat::make("Jumlah Categoty", $totalCategory)
+                ->description("Dari ". $totalProduct. " barang")
+                ->chart($stockChart),
+            Stat::make('Inventory', $totalInventory)
+                ->color(Color::Emerald)
+                ->description("Dengan Total Stok: ".$totalStock)
+                ->chart($randChart),
+            Stat::make("Request", $requestTotal)
+                ->color(Color::Amber)
+                ->description("Pending: " . $requestPending . " | Approved: " . $requestApproved . " | Rejected: " . $requestRejected)
+                ->chart([
+                    $requestPending,
+                    $requestApproved,
+                    $requestRejected,
+                ]),
 
         ];
     }
