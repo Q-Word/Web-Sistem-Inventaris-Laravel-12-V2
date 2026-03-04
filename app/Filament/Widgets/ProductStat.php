@@ -13,6 +13,7 @@ use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Carbon\Carbon;
 use Filament\Support\Colors\Color;
+use Illuminate\Support\Facades\Session;
 
 class ProductStat extends StatsOverviewWidget
 {
@@ -106,10 +107,15 @@ class ProductStat extends StatsOverviewWidget
                 : 0;
         }
 
-        $randChart = [];
-        for ($i = 0; $i < 5; $i++) {
-            $randChart[] = rand(1, 10);
+        $randChart = Session::get('randChart');
+        if (! $randChart) {
+            $randChart = [];
+            for ($i = 0; $i < 5; $i++) {
+                $randChart[] = rand(1, 10);
+            }
+            Session::put('randChart', $randChart);
         }
+
 
         return [
             Stat::make('Barang Tersedia', $availableProduct)
