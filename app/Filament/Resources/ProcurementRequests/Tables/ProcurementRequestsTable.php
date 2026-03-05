@@ -2,13 +2,17 @@
 
 namespace App\Filament\Resources\ProcurementRequests\Tables;
 
+use App\Filament\Resources\ProcurementRequests\Tables\CustomAction\ApproveAction;
+use App\Filament\Resources\ProcurementRequests\Tables\CustomAction\ResponseAction;
+use Carbon\Carbon;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Carbon\Carbon;
-use Filament\Actions\ViewAction;
 
 class ProcurementRequestsTable
 {
@@ -18,6 +22,11 @@ class ProcurementRequestsTable
             ->columns([
                 TextColumn::make('status')
                     ->badge()
+                    ->icon(fn(string $state) => match ($state) {
+                                        'pending' => Heroicon::OutlinedPaperAirplane,
+                                        'approved' => Heroicon::Check,
+                                        'rejected' => Heroicon::OutlinedXMark,
+                                    })
                     ->color(fn(string $state): string => match ($state) {
                                         'pending' => 'warning',
                                         'approved' => 'success',
@@ -83,11 +92,13 @@ class ProcurementRequestsTable
                 TextColumn::make('approved_by')
                     ->numeric()
                     ->placeholder("-----")
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('approved_at')
                     ->dateTime()
                     ->placeholder("-----")
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -103,8 +114,11 @@ class ProcurementRequestsTable
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ResponseAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

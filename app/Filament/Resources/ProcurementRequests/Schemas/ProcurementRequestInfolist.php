@@ -3,12 +3,14 @@
 namespace App\Filament\Resources\ProcurementRequests\Schemas;
 
 use Carbon\Carbon;
+use Dom\Text;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class ProcurementRequestInfolist
 {
@@ -46,6 +48,7 @@ class ProcurementRequestInfolist
                     ->vertical()
                     ->tabs([
                         Tab::make('Detail Gudang')
+                            ->icon(Heroicon::OutlinedServerStack)
                             ->schema([
                                 Section::make()
                                     ->columns(1)
@@ -78,6 +81,7 @@ class ProcurementRequestInfolist
                                     ]),
                             ]),
                         Tab::make('Detail Barang')
+                            ->icon(Heroicon::OutlinedServer)
                             ->columns([
                                 'default' => 1,
                                 'sm' => 2,
@@ -156,6 +160,7 @@ class ProcurementRequestInfolist
                                     ]),
                             ]),
                         Tab::make('Khusus Kendaraan')
+                            ->icon(Heroicon::OutlinedTruck)
                             ->schema([
                                 Section::make()
                                     ->columnSpanFull()
@@ -194,6 +199,7 @@ class ProcurementRequestInfolist
                                     ]),
                             ]),
                         Tab::make('Keterangan')
+                            ->icon(Heroicon::OutlinedInformationCircle)
                             ->schema([
                                 Section::make()
                                     ->columnSpanFull()
@@ -205,6 +211,37 @@ class ProcurementRequestInfolist
                                             ->html(),
                                     ]),
                             ]),
+                        Tab::make('Respond')
+                            ->icon(Heroicon::OutlinedCheckBadge)
+                            ->schema([
+                                Section::make()
+                                    ->columnSpanFull()
+                                    ->columns(1)
+                                    ->schema([
+                                        TextEntry::make('requester.name')
+                                            ->label('Request Oleh')
+                                            ->color('primary')
+                                            ->alignEnd()
+                                            ->inlineLabel(),
+                                        TextEntry::make('approved_at')
+                                            ->label('Approved At')
+                                            ->color('primary')
+                                            ->alignEnd()
+                                            ->inlineLabel(),
+                                        TextEntry::make('approver.name')
+                                            ->label('Approve Oleh')
+                                            ->color('primary')
+                                            ->alignEnd()
+                                            ->inlineLabel(),
+                                        TextEntry::make('rejection_reason')
+                                            ->columnSpanFull()
+                                            ->label('Rejection Reason')
+                                            ->color('primary')
+
+
+                                    ])
+                            ])
+
                     ]),
 
             ]);

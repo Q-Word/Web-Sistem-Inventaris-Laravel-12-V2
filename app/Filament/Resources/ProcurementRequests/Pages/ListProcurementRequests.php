@@ -23,7 +23,7 @@ class ListProcurementRequests extends ListRecords
         return [
             'pending' => Tab::make()->query(fn ($query) => $query->where('status', 'pending')
             ),
-            'aproved' => Tab::make()->query(fn ($query) => $query->where('status', 'aproved')
+            'approved' => Tab::make()->query(fn ($query) => $query->where('status', 'approved')
             ),
             'rejected' => Tab::make()->query(fn ($query) => $query->where('status', 'rejected')
             ),

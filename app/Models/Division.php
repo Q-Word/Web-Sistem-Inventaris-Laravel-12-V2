@@ -80,4 +80,11 @@ class Division extends Model
     //     return $this->hasMany(\App\Models\ProductOut::class);
     // }
 
+
+    /** @return HasMany<\App\Models\ProcurementRequest, self> */
+    public function procurementRequests(): HasMany
+    {
+        return $this->hasMany(\App\Models\ProcurementRequest::class);
+    }
+
 }

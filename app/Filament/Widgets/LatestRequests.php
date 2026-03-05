@@ -11,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Carbon\Carbon;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Filament\Support\Icons\Heroicon;
 
 class LatestRequests extends TableWidget
 {
@@ -34,6 +35,11 @@ class LatestRequests extends TableWidget
             ->columns([
                 TextColumn::make('status')
                     ->badge()
+                    ->icon(fn(string $state) => match ($state) {
+                                        'pending' => Heroicon::OutlinedPaperAirplane,
+                                        'approved' => Heroicon::Check,
+                                        'rejected' => Heroicon::OutlinedXMark,
+                                    })
                     ->color(fn(string $state): string => match ($state) {
                                         'pending' => 'warning',
                                         'approved' => 'success',
