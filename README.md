@@ -73,7 +73,7 @@ composer install
 ```bash
 cp .env.example .env
 ```
-setup the database
+setup the database with yours.
 ### 4. Generate App Key
 ```bash
 php artisan key:generate
@@ -82,11 +82,16 @@ php artisan key:generate
 ```bash
 php artisan migrate
 ```
+## Seeder User with Permission (OPTIONAL)
+Generate User with Permission include all permission and policy based on my development configuration.
+```bash
+php artisan db:seed --class=ShieldSeeder
+```
 ## Setup Filament User and role
 ```bash
-php artisan make:filament-user
+php artisan make:filament-user //create new first user
 ```
 ```bash
-php artisan shield:super-admin --user=1 --panel=dashboard
+php artisan shield:super-admin --user=1 --panel=dashboard //set user with id 1 as super admin
 ```
 

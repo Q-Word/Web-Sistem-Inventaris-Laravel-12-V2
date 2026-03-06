@@ -2,41 +2,29 @@
 
 namespace App\Filament\Resources\ProductItems\Tables;
 
-use App\Filament\Resources\ProductItems\Schemas\ProductItemInfolist;
-use App\Models\Cause;
+use App\Filament\Resources\ProductItems\Tables\CustomAction\ProductOutAction;
+use App\Models\Division;
+use Carbon\Carbon;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
-use Filament\Tables\Table;
-use Filament\Actions\Action;
-use Filament\Support\Colors\Color;
-use Filament\Schemas\Components\Wizard\Step;
-use Filament\Infolists\Components\TextEntry;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Textarea;
-use Illuminate\Support\Facades\DB;
-use App\Models\Inventory;
-use App\Models\ProductOut;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
-use Filament\Schemas\Schema;
-use Filament\Tables\Filters\TernaryFilter;
-use Illuminate\Database\Eloquent\Builder;
-use Carbon\Carbon;
+use Filament\Forms\Components\DatePicker;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Filters\SelectFilter;
-use App\Models\Division;
-use Filament\Notifications\Notification;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Support\Colors\Color;
 
 class ProductItemsTable
 {
@@ -65,7 +53,12 @@ class ProductItemsTable
                 TextColumn::make('name')
                     ->label('Nama')
                     ->alignCenter()
-                    ->searchable(),
+                    ->searchable()
+                    ->tooltip(function ($record){
+                        $brand = $record->brand ?? '-';
+                        $type = $record->type ?? '-';
+                        return 'Merk: '.$brand . ' - Tipe: ' . $type;
+                    }),
                 // TextColumn::make('registration_number')
                 //     ->label('Nomor Registrasi')
                 //     ->alignCenter()
@@ -82,7 +75,8 @@ class ProductItemsTable
                         $brand = $record->brand ?? '-';
                         $type = $record->type ?? '-';
                         return $brand . ' - ' . $type;
-                    }),
+                    })
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('size')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -217,76 +211,10 @@ class ProductItemsTable
             ->persistFiltersInSession(false)
             ->defaultSort('created_at', 'desc')
             ->recordActions([
+                ProductOutAction::make(),
                 ActionGroup::make([
                     ViewAction::make(),
                     EditAction::make(),
-                    Action::make('keluarkan')
-                        ->label('Keluakan')
-                        ->modalDescription('Apakah Anda yakin ingin mengeluarkan barang ini?')
-                        ->icon('heroicon-s-arrow-up-tray')
-                        ->color(Color::Red)
-                        ->visible(fn($record) => $record->status == 'available')
-                        ->steps([
-                            Step::make("Detail")
-                                ->schema(ProductItemInfolist::configure(Schema::make())->getComponents()),
-                            Step::make('Data Pengeluaran')
-                                ->schema([
-                                    Select::make('cause_id')
-                                        ->native(false)
-                                        ->label('Alasan Keluar')
-                                        ->options(Cause::pluck('name', 'id'))
-                                        ->required(),
-
-                                    DatePicker::make('out_date')
-                                        ->label('Tanggal Keluar')
-                                        ->required(),
-
-                                    Textarea::make('deskripsi'),
-                                ]),
-                            Step::make('Konfirmasi')
-                                ->schema([
-                                    TextEntry::make('konfirmasi')
-                                        ->default('Apakah Anda yakin ingin mengeluarkan barang ini?')
-                                ]),
-                        ])
-                        ->action(function ($record, array $data) {
-
-                            DB::transaction(function () use ($record, $data) {
-
-                                $record->update([
-                                    'status' => 'unavailable',
-                                ]);
-                                // dd($data);
-                                ProductOut::create([
-                                    'user_id'         => auth()->id(),
-                                    'product_item_id' => $record->id,
-                                    'cause_id'        => $data['cause_id'],
-                                    'out_date'        => $data['out_date'],
-                                    'description'     => $data['deskripsi'],
-                                ]);
-
-                                // $record->delete();
-
-                                $inventory = Inventory::where('id', $record->inventory_id)
-                                    ->lockForUpdate()
-                                    ->first();
-
-                                if (! $inventory) {
-                                    throw new \Exception('Inventory not found');
-                                }
-
-                                $inventory->stock = $inventory->stock - 1;
-                                $inventory->save();
-                            });
-                        })
-                        ->requiresConfirmation()
-                        ->successNotification(
-                            Notification::make()
-                                ->success()
-                                ->title("Berhasil mengeluarkan barang")
-                                ->body("Barang berhasil dikeluarkan dan tercatat di barang keluar (Product Out)")
-                        )
-                        ->modalWidth('2xl'),
                 ])
             ])
             ->toolbarActions([
