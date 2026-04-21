@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use App\Filament\Widgets\ProductInOutChart;
+use App\Models\ProcurementRequest;
 use BackedEnum;
 
 class Dashboard extends BaseDashboard
@@ -29,6 +30,15 @@ class Dashboard extends BaseDashboard
     protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedHome;
 
     protected static ?int $navigationSort = 1;
+    public static function getNavigationBadge(): ?string
+    {
+        return ProcurementRequest::where('status', 'pending')->count() > 0 ? ProcurementRequest::where('status', 'pending')->count() : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
     // protected string $view = 'filament.pages.dashboard';
 
     public function filtersForm(Schema $schema): Schema

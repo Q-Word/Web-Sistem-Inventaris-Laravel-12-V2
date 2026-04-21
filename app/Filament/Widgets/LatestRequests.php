@@ -71,6 +71,8 @@ class LatestRequests extends TableWidget
             ->filters([
                 //
             ])
+            ->defaultPaginationPageOption(5)
+            ->defaultSort('production_date', 'desc')
             ->headerActions([
                 //
             ])

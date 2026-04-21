@@ -209,7 +209,7 @@ class ProductItemsTable
                     ])
             ])
             ->persistFiltersInSession(false)
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort('production_date', 'desc')
             ->recordActions([
                 ProductOutAction::make(),
                 ActionGroup::make([
